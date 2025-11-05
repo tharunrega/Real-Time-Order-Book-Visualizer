@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ====================== GLOBAL RESET ====================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.font-jetbrains {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+html, body {
+  height: 100%;
+  @apply antialiased transition-colors duration-500;
+}
+
+html.dark {
+  @apply bg-[#0D0D0D] text-gray-200;
+}
+
+html:not(.dark) {
+  @apply bg-gray-50 text-gray-800;
+}
+
+* {
+  @apply box-border;
+}
+
+h1, h2, h3, h4 {
+  @apply font-semibold;
+}
+
+/* ====================== CARD STYLES ====================== */
+.card {
+  @apply rounded-lg p-4 shadow-lg border transition-colors duration-500 backdrop-blur-sm;
+}
+
+html.dark .card {
+  @apply bg-[#1a1a1a]/95 border-[#222] text-gray-200;
+}
+
+html:not(.dark) .card {
+  @apply bg-white border-gray-200 text-gray-800;
+}
+
+/* ====================== TABLE HEADER ====================== */
+.table-head {
+  @apply text-xs uppercase tracking-wider pb-1 border-b transition-colors duration-500;
+}
+
+html.dark .table-head {
+  @apply text-gray-400 border-[#222];
+}
+
+html:not(.dark) .table-head {
+  @apply text-gray-600 border-gray-300;
+}
+
+/* ====================== MONOSPACED DIGITS ====================== */
+.mono {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* ====================== STATUS BADGES ====================== */
+.status-badge {
+  @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium border transition-all duration-300;
+}
+
+/* ---- Dark Mode ---- */
+html.dark .status-connected {
+  @apply text-green-400 border-green-400/40 bg-green-500/10;
+}
+html.dark .status-reconnecting {
+  @apply text-yellow-400 border-yellow-400/40 bg-yellow-500/10;
+}
+html.dark .status-disconnected {
+  @apply text-red-400 border-red-400/40 bg-red-500/10;
+}
+
+/* ---- Light Mode ---- */
+html:not(.dark) .status-connected {
+  @apply text-green-600 border-green-400 bg-green-100;
+}
+html:not(.dark) .status-reconnecting {
+  @apply text-yellow-700 border-yellow-400 bg-yellow-100;
+}
+html:not(.dark) .status-disconnected {
+  @apply text-red-600 border-red-400 bg-red-100;
+}
+
+/* ====================== THEME BUTTON ====================== */
+.theme-btn {
+  @apply ml-auto rounded-md px-3 py-2 text-sm transition-colors duration-300 border;
+}
+
+html.dark .theme-btn {
+  @apply bg-neutral-800 text-neutral-100 border-neutral-700 hover:bg-neutral-700;
+}
+
+html:not(.dark) .theme-btn {
+  @apply bg-white text-neutral-800 border-gray-300 hover:bg-gray-100;
+}
+
+/* ====================== ORDER ROW (DEPTH BARS) ====================== */
+.order-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  @apply text-sm;
+}
+
+.order-bar {
+  @apply absolute inset-y-0 left-0 rounded-sm transition-all duration-300 ease-out;
+  z-index: 0;
+}
+
+/* Depth shading for bids/asks */
+html.dark .order-bar.bid {
+  background: linear-gradient(to right, rgba(34,197,94,0.2), rgba(34,197,94,0));
+}
+html.dark .order-bar.ask {
+  background: linear-gradient(to right, rgba(239,68,68,0.2), rgba(239,68,68,0));
+}
+
+html:not(.dark) .order-bar.bid {
+  background: linear-gradient(to right, rgba(34,197,94,0.1), rgba(34,197,94,0));
+}
+html:not(.dark) .order-bar.ask {
+  background: linear-gradient(to right, rgba(239,68,68,0.1), rgba(239,68,68,0));
+}
+
+.order-content {
+  @apply relative px-1 z-10;
+}

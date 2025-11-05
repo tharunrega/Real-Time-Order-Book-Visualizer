@@ -1,0 +1,84 @@
+# 2CentsCapital — Real‑Time Order Book Visualizer
+
+Production-ready Next.js + TypeScript frontend that connects to Binance WebSocket streams to visualize an order book and recent trades in real time. Built for reliability and smooth UI updates under 100ms orderbook deltas.
+
+Features
+- Real-time orderbook (depth) using Binance `@depth@100ms` stream
+- Real-time aggregate trades using Binance `@aggTrade` stream
+- Immutable Zustand store with Map-based orderbook for efficient deltas
+- Derived hooks for sorted data, cumulative totals, and spread
+- Smooth UI: stable keys, fixed container heights, framer-motion animation
+- Recent-trades list (last 50) with buy/sell color flash
+- Light persistence (last selected symbol) via zustand middleware
+
+Tech stack
+- Next.js (App Router) + TypeScript
+- Zustand for global state
+- Tailwind CSS for styling
+- framer-motion for smooth layout/value animations
+- react-window (optional) for virtualization if you increase rendered rows
+
+Quick start (Windows)
+1. Install
+   npm install
+
+2. Run dev server
+   npm run dev
+   open http://localhost:3000
+
+Build
+- npm run build
+- npm start
+
+Core files & folders
+- hooks/
+  - useBinanceSocket.ts — manages REST snapshot + WS connections
+  - useOrderBookCalcs.ts — derived hooks: useOrderBookCalcs(), useSpread()
+- store/
+  - useOrderBookStore.ts — Zustand store (bids/asks as Map<number, number>, trades array)
+- components/
+  - OrderBook.tsx, OrderSide.tsx, OrderRow.tsx — orderbook UI
+  - TradesList.tsx, TradeRow.tsx — recent trades UI
+  - SpreadDisplay.tsx — spread/mid display
+- app/ — Next.js App Router pages/layouts
+
+Important implementation notes / gotchas
+- Symbol normalization:
+  - REST snapshot uses uppercase symbol without slash: `BTCUSDT`
+  - WS streams use lowercase pair without slash: `btcusdt`
+  - Normalize dropdown values via: `symbol.replace("/", "").trim()` then `.toUpperCase()` for REST and `.toLowerCase()` for WS.
+  - Missing symbol caused runtime error: `Cannot read properties of undefined (reading 'toUpperCase')` — guard against empty symbol in the socket hook and add `setSymbol` in the store.
+- Store types:
+  - bids/asks are Map<number, number> (fast delta updates).
+  - snapshots and WS deltas arrive as `[string, string][]` — store APIs accept string tuples and convert to numbers internally.
+- UI stability:
+  - Use `key={price}` (not index) for rows.
+  - Fix container height (e.g., `h-[420px]`) to avoid shrinking on updates.
+  - Memoize visible rows and cap to 15–20 for smooth rendering with frequent updates.
+  - Use framer-motion `layout` for subtle, smooth transitions.
+
+Troubleshooting
+- WebSocket not pushing updates:
+  - Confirm symbol normalized to lowercase for WS stream (e.g. `btcusdt`).
+  - Check console messages: expected logs:
+    [WS] Depth connected for btcusdt
+    [WS] Trades connected for btcusdt
+- Type errors importing hooks:
+  - Ensure `useOrderBookCalcs.ts` exports `useOrderBookCalcs` and `useSpread`.
+- Runtime "toUpperCase" error:
+  - Ensure `symbol` is defined before using `.toUpperCase()` in REST snapshot URL. Add guard in `useBinanceSocket.ts` and expose `setSymbol` in the store.
+
+Development tips
+- To test UI smoothing quickly, inject a synthetic delta at 100ms and observe row stability.
+- Increase framer-motion duration for more pronounced animations.
+- Use react-window for very large lists (not necessary for 15–50 rows).
+
+Contributing
+- Create a branch, add tests where applicable, open a PR with a short description.
+- Keep UI updates lean: prefer derived hooks + memoization over component-level state for streams.
+
+License
+- MIT
+
+Contact / support
+- Open an issue describing console logs + steps to reproduce. Attach a screenshot or a short recording if possible.
